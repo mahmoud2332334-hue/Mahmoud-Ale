@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هنذاكر مع حوده السميعى | تانية ثانوي (عام وبكالوريا)</title>
+  <style>
+    :root {
+      --bg: #f3f6fc; --card: #ffffff; --text: #0f172a; --muted: #52607a;
+      --primary: #1d4ed8; --border: #dbe3f0;
+      --ok: #15803d; --ok-bg: rgba(21, 128, 61, 0.12); --warn: #b45309; --warn-bg: rgba(180, 83, 9, 0.12);
+    }
+    [data-theme="dark"] {
+      --bg: #0b101d; --card: #131c31; --text: #f1f5f9; --muted: #94a3b8;
+      --primary: #60a5fa; --border: #24324d;
+      --ok: #4ade80; --ok-bg: rgba(74, 222, 128, 0.14); --warn: #fbbf24; --warn-bg: rgba(251, 191, 36, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 16px; }
+    header, .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.35rem; }
+    .sub, .muted { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn { padding: 8px 13px; border-radius: 11px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; text-decoration: none; font-size: 0.88rem; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab { padding: 9px 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 700; cursor: pointer; }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    input, select { width: 100%; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: inherit; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .item { border: 1px solid var(--border); border-radius: 15px; padding: 14px; background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
+    .meta { display: flex; justify-content: space-between; gap: 6px; font-size: 0.8rem; color: var(--muted); }
+    .badge { padding: 2px 9px; border-radius: 999px; font-weight: 700; border: 1px solid var(--border); }
+    .ok { color: var(--ok); border-color: var(--ok); background: var(--ok-bg); }
+    .wip { color: var(--warn); border-color: var(--warn); background: var(--warn-bg); }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.68); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999; }
+    .modal.open { display: flex; }
+    .modal-box { width: 100%; max-width: 780px; max-height: 88vh; overflow: auto; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
+    ol { margin: 8px 0 0; padding-right: 20px; }
+    li { margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>هنذاكر مع حوده السميعى</h1>
+        <p class="sub">تانية ثانوي (عام + بكالوريا) • مضافة وغير مضافة</p>
+      </div>
+      <button class="btn" id="themeBtn" type="button">الوضع الليلي</button>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" id="t-subjects" type="button" onclick="setTab('subjects')">المواد</button>
+      <button class="tab" id="t-story" type="button" onclick="setTab('story')">قصة «وإسلاماه»</button>
+      <button class="tab" id="t-quiz" type="button" onclick="setTab('quiz')">اختبار سريع</button>
+    </nav>
+
+    <section id="sec-subjects">
+      <div class="card filters">
+        <select id="trackSel" onchange="renderSubjects()">
+          <option value="الكل">عام + بكالوريا</option>
+          <option value="ثانوي عام">ثانوي عام</option>
+          <option value="ثانوي بكالوريا">ثانوي بكالوريا</option>
+        </select>
+        <select id="addedSel" onchange="renderSubjects()">
+          <option value="الكل">مضافة وغير مضافة</option>
+          <option value="مضافة">مواد مضافة للمجموع</option>
+          <option value="غير مضافة">مواد غير مضافة للمجموع</option>
+        </select>
+        <input id="qInp" placeholder="ابحث عن مادة..." oninput="renderSubjects()" />
+      </div>
+      <div class="card"><div class="grid" id="subjectsGrid"></div></div>
+    </section>
+
+    <section id="sec-story" style="display:none;">
+      <div class="card">
+        <h2 style="margin:0 0 8px;">قصة العربي المستقلة: «وإسلاماه» (20 نقطة)</h2>
+        <ol id="storyPoints"></ol>
+      </div>
+    </section>
+
+    <section id="sec-quiz" style="display:none;">
+      <div class="card" id="quizBox"></div>
+    </section>
+  </div>
+
+  <div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <div class="row" style="justify-content:space-between;">
+        <strong id="mTitle"></strong>
+        <button class="btn" type="button" onclick="closeModal()">إغلاق</button>
+      </div>
+      <p class="muted" id="mMeta"></p>
+      <div id="mBody" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORY_20 = [
+      'محمود (قطز) وجهاد يمثلان جيل النشأة الواعية والتربية على الفروسية.',
+      'النداء «وإسلاماه» نداء وحدة واستنفار عام وليس استغاثة عاطفية فقط.',
+      'جلال الدين خوارزم شاه يرمز للبطولة والمقاومة رغم التحديات.',
+      'الشيخ العز بن عبد السلام يمثل المرجعية الشرعية والوطنية في حشد الناس.',
+      'الانقسام الداخلي أخطر على الأمة من تقدم العدو.',
+      'المقاومة تحتاج تخطيطاً وتنظيماً لا حماساً عشوائياً.',
+      'العزة والكرامة أساس رفض الخضوع للتتار.',
+      'الربط بين الإيمان والعمل الميداني يظهر في مواقف الشخصيات.',
+      'الخيانة أو المصلحة الفردية تُسقط الجبهة الداخلية.',
+      'الثبات وقت التراجع يصنع الفارق في المعركة التالية.',
+      'التربية في الصغر تشكّل قرارات القيادة في الكبر.',
+      'العلماء والفقهاء لهم دور مباشر في رفع الروح المعنوية.',
+      'تأمين الإمدادات والصفوف لا يقل أهمية عن شجاعة الصف الأول.',
+      'قراءة الدوافع وراء كل شخصية أهم من حفظ الأحداث المجردة.',
+      'المقارنة بين مواقف القادة سؤال متكرر في الامتحان.',
+      'تحديد أثر الحدث على المجتمع يثبت درجة المقال.',
+      'اللغة والصور في القصة تخدم المعنى القومي والنفسي.',
+      'تجنب التعميم المخل عند وصف الشعوب أو الفئات.',
+      'الالتزام بالوحدة الوطنية شرط أساسي للنجاة.',
+      'الاستعداد الدائم يمنع المفاجآت الاستراتيجية.'
+    ];
+
+    const ARABIC_2_GEN_20 = [
+      'القراءة المتحررة تعتمد على الفكرة الرئيسة والجزئية والعلاقات بين الجمل.',
+      'النصوص المتحررة تقيس أثر العاطفة في اختيار الألفاظ والصور.',
+      'التشبيه البليغ يختصر المشبه والمشبه به دون أداة أو وجه شبه.',
+      'الاستعارة المكنية تحذف المشبه به وتُبقي على لازمة من لوازمه.',
+      'الاستعارة التصريحية تُصرّح بالمشبه به وتُستخدم غالباً في الرموز.',
+      'الكناية تعبير يُراد به لازم معناه مع جواز إرادة المعنى الأصلي.',
+      'المحسنات اللفظية (جناس، تصريع، حسن تقسيم) تُعطي جرساً موسيقياً.',
+      'المحسنات المعنوية (طباق، مقابلة، تورية) تعمّق المعنى وتوضحه.',
+      'الأسلوب الخبري يفيد التقرير؛ والإنشائي يفيد التنبيه والتشويق.',
+      'الإيجاز بالحذف يظهر في حذف المبتدأ أو الخبر أو الفعل حسب السياق.',
+      'الإطناب بالترادف أو التعليل أو التفصيل يوضح الفكرة ويؤكدها.',
+      'المصدر الصريح يُصاغ من الفعل الثلاثي وغير الثلاثي وفق ضوابطه.',
+      'المصدر الميمي يبدأ بميم زائدة في غير المفاعلة.',
+      'المصدر الصناعي ينتهي بياء مشددة وتاء تأنيث بشرط ألا يُعرب نعتاً.',
+      'اسم المرة واسم الهيئة لهما أوزان محددة في الثلاثي.',
+      'إعراب الأسماء الخمسة والمثنى وجمع المذكر السالم يرتبط بالعلامات الفرعية.',
+      'جزم المضارع في جواب الطلب يشترط سبق الطلب وأن يكون المترتب محبوباً.',
+      'اقتران جواب الشرط بالفاء له مواضع محفوظة.',
+      'تحديد المحل الإعراضي للجمل يعتمد على ما قبلها.',
+      'قراءة السؤال بالكامل قبل استبعاد الاختيارات تقلل أخطاء التسرع.'
+    ];
+
+    const BASE_ADDED = ['لغة عربية (منهج)', 'لغة أجنبية أولى', 'رياضيات', 'فيزياء', 'كيمياء', 'تاريخ', 'جغرافيا'];
+    const BASE_NON = ['تربية دينية', 'تربية وطنية', 'لغة أجنبية ثانية'];
+    const ITEMS = [];
+    ['ثانوي عام', 'ثانوي بكالوريا'].forEach((track, ti) => {
+      BASE_ADDED.forEach((subj, i) => {
+        const ready = track === 'ثانوي عام' && subj.includes('عربية');
+        ITEMS.push({ id: `add-${ti}-${i}`, track, added: 'مضافة', subject: subj, points: ready ? ARABIC_2_GEN_20 : [] });
+      });
+      BASE_NON.forEach((subj, i) => {
+        ITEMS.push({ id: `non-${ti}-${i}`, track, added: 'غير مضافة', subject: subj, points: [] });
+      });
+    });
+
+    // الصق أي مادة جديدة هنا بنفس المفتاح (id) لتظهر فوراً
+    const EXTRA_POINTS = {
+      // "add-0-2": [ "نقطة 1", ... ]
+    };
+
+    const THEME_KEY = 'hoda_2sec_theme_v1';
+    const applyTheme = () => {
+      const t = localStorage.getItem(THEME_KEY) || 'light';
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('themeBtn').textContent = t === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي';
+    };
+    document.getElementById('themeBtn').onclick = () => {
+      localStorage.setItem(THEME_KEY, (localStorage.getItem(THEME_KEY) || 'light') === 'dark' ? 'light' : 'dark');
+      applyTheme();
+    };
+
+    function setTab(tab) {
+      ['subjects', 'story', 'quiz'].forEach(k => {
+        document.getElementById('t-' + k).classList.toggle('active', k === tab);
+        document.getElementById('sec-' + k).style.display = k === tab ? 'block' : 'none';
+      });
+    }
+
+    function getPoints(item) {
+      return (EXTRA_POINTS[item.id] && EXTRA_POINTS[item.id].length) ? EXTRA_POINTS[item.id] : item.points;
+    }
+
+    function renderSubjects() {
+      const tr = document.getElementById('trackSel').value;
+      const ad = document.getElementById('addedSel').value;
+      const q = document.getElementById('qInp').value.trim().toLowerCase();
+      const list = ITEMS.filter(x => (tr === 'الكل' || x.track === tr) && (ad === 'الكل' || x.added === ad) && (!q || x.subject.toLowerCase().includes(q)));
+      document.getElementById('subjectsGrid').innerHTML = list.map(x => {
+        const pts = getPoints(x);
+        const ready = pts.length > 0;
+        return `<article class="item">
+          <div class="meta"><span>${x.track} • ${x.added}</span><span class="badge ${ready ? 'ok' : 'wip'}">${ready ? 'جاهز' : 'جاري الإضافة / هتضاف قريباً'}</span></div>
+          <strong>${x.subject}</strong>
+          <button class="btn btn-primary" style="margin-top:auto;" type="button" onclick="openItem('${x.id}')">فتح</button>
+        </article>`;
+      }).join('');
+    }
+
+    function openItem(id) {
+      const item = ITEMS.find(x => x.id === id);
+      if (!item) return;
+      const pts = getPoints(item);
+      document.getElementById('mTitle').textContent = item.subject;
+      document.getElementById('mMeta').textContent = `${item.track} • ${item.added}`;
+      document.getElementById('mBody').innerHTML = pts.length
+        ? `<ol>${pts.map(p => `<li>${p}</li>`).join('')}</ol>`
+        : '<p class="muted">جاري الإضافة / هتضاف قريباً.</p>';
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+    document.getElementById('storyPoints').innerHTML = STORY_20.map(p => `<li>${p}</li>`).join('');
+    document.getElementById('quizBox').innerHTML = `
+      <strong>اختبار سريع (وإسلاماه)</strong>
+      <p style="margin:8px 0;">النداء «وإسلاماه» يعبّر أساساً عن:</p>
+      <button class="btn" type="button" onclick="alert('صح — وحدة واستنفار عام')">وحدة واستنفار عام</button>
+      <button class="btn" type="button" onclick="alert('خطأ — راجع نقطة 2 في القصة')">تفرقة</button>
+    `;
+
+    applyTheme();
+    renderSubjects();
+  </script>
+</body>
+</html>
+ الامتحان (${grade} ${item.stage})`
+              : `${subj} — شرح المنهج الكامل (${grade} ${item.stage})`,
+            summary: `مادة غير مضافة للمجموع لـ ${grade} ${item.stage} — شرح كامل ومباشر.`,
+            notes: `محتوى ${subj} (${grade} ${item.stage}):\n• شرح العناصر والمحاور المقررة كاملة.\n• أهم الأسئلة المباشرة والاختياري لضمان الدرجة.`,
+            link: '',
+            videoLink: ''
+          });
+        });
+      }
+    }
+
+    const QUESTIONS = [
+      { id: 'q1', subject: 'لغة عربية', q: 'القيمة المحورية التي تبرز في قصة «وإسلاماه» هي:', opts: ['التفرقة', 'الوحدة والعزة والاستعداد للمواجهة', 'الاستسلام', 'إهمال العلم'], ans: 1 },
+      { id: 'q2', subject: 'تربية وطنية', q: 'من دعائم المواطنة الفعالة داخل المجتمع:', opts: ['احترام القانون والمشاركة', 'تجاهل الواجبات', 'التعصب', 'تعطيل الخدمات'], ans: 0 },
+      { id: 'q3', subject: 'رياضيات', q: 'عند ظهور صورة غير معينة مثل 0/0 في النهايات نلجأ أولاً إلى:', opts: ['إهمال النهاية', 'التحليل أو الضرب في المرافق أو القسمة', 'تغيير س عشوائياً', 'حذف المقام'], ans: 1 },
+      { id: 'q4', subject: 'فيزياء', q: 'أهم خطوة قبل التعويض في أي قانون هي:', opts: ['توحيد وحدات القياس', 'حذف الثوابت', 'تقريب الناتج لصفر', 'عكس الأسس'], ans: 0 },
+      { id: 'q5', subject: 'تربية دينية', q: 'تُعدّ الأمانة والإتقان في العمل من:', opts: ['الأخلاق والعبادات العملية', 'الأمور الثانوية فقط', 'المباحات المؤقتة', 'الكماليات'], ans: 0 }
+    ];
+
+    const THEME_KEY = 'hoda_stud_theme_v1';
+    const QUIZ_KEY = 'hoda_stud_quiz_answers_v1';
+    const DONE_BOOKS_KEY = 'hoda_stud_done_books_v3';
+    const RATING_KEY = 'hoda_stud_ratings_v1';
+
+    let activeMode = 'الكل';
+    let activeQuizSubject = 'الكل';
+    let selectedStars = 0;
+    let currentReaderList = [];
+    let currentReaderIndex = -1;
+
+    function loadJSON(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch { return fallback; }
+    }
+
+    function applyTheme() {
+      const theme = localStorage.getItem(THEME_KEY) || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeBtn').textContent = theme === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي';
+    }
+
+    document.getElementById('themeBtn').onclick = () => {
+      const next = (localStorage.getItem(THEME_KEY) || 'light') === 'dark' ? 'light' : 'dark';
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme();
+    };
+
+    function switchTab(tab) {
+      const isQuiz = tab === 'quiz';
+      document.getElementById('books-section').style.display = isQuiz ? 'none' : 'block';
+      document.getElementById('quiz-section').style.display = isQuiz ? 'block' : 'none';
+      document.getElementById('tab-books').classList.toggle('active', tab === 'books');
+      document.getElementById('tab-night').classList.toggle('active', tab === 'night');
+      document.getElementById('tab-quiz').classList.toggle('active', tab === 'quiz');
+
+      if (tab === 'books') activeMode = 'شرح كامل';
+      else if (tab === 'night') activeMode = 'ليلة الامتحان';
+      if (!isQuiz) renderBooks();
+    }
+
+    function onStageChange() {
+      const stage = document.getElementById('stageSelect').value;
+      const gradeSelect = document.getElementById('gradeSelect');
+      const allowed = stage === 'ابتدائي'
+        ? ['الكل', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس']
+        : ['الكل', 'الأول', 'الثاني', 'الثالث'];
+      gradeSelect.innerHTML = allowed.map(g => `<option value="${g}">${g === 'الكل' ? 'كل الصفوف' : 'الصف ' + g}</option>`).join('');
+      renderBooks();
+    }
+
+    function renderBooks() {
+      const stage = document.getElementById('stageSelect').value;
+      const grade = document.getElementById('gradeSelect').value;
+      const added = document.getElementById('addedSelect').value;
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const modes = ['الكل', 'شرح كامل', 'ليلة الامتحان'];
+      document.getElementById('modeFilters').innerHTML = modes.map(m =>
+        `<button class="pill ${activeMode === m ? 'active' : ''}" type="button" onclick="setMode('${m}')">${m}</button>`
+      ).join('');
+
+      const filtered = BOOKS.filter(b =>
+        (stage === 'الكل' || b.stage === stage) &&
+        (grade === 'الكل' || b.grade === grade) &&
+        (added === 'الكل' || b.added === added) &&
+        (activeMode === 'الكل' || b.mode === activeMode) &&
+        (!q || `${b.title} ${b.subject} ${b.stage} ${b.grade}`.toLowerCase().includes(q))
+      );
+
+      window.__lastFilteredBooks = filtered;
+
+      const done = new Set(loadJSON(DONE_BOOKS_KEY, []));
+      document.getElementById('booksCount').textContent = `النتائج (${filtered.length})`;
+      document.getElementById('doneCount').textContent = `تمت مراجعة ${done.size} عنصر`;
+
+      const slice = filtered.slice(0, 48);
+      document.getElementById('booksList').innerHTML = slice.map(b => {
+        const isDone = done.has(b.id);
+        const badgeCls = b.mode === 'ليلة الامتحان' ? 'badge-night' : (b.added === 'مضافة' ? 'badge-added' : 'badge-nonadded');
+        return `
+          <article class="book-card">
+            <div class="book-meta">
+              <span>${b.stage} — ${b.grade}</span>
+              <span class="badge ${badgeCls}">${b.mode} • ${b.added}</span>
+            </div>
+            <h3>${b.title}</h3>
+            <p>${b.summary}</p>
+            <div class="row" style="margin-top:auto;">
+              <button class="btn btn-primary" type="button" onclick="openReader('${b.id}')">فتح الشرح</button>
+              <button class="btn ${isDone ? 'btn-ok' : ''}" type="button" onclick="toggleBookDone('${b.id}')">
+                ${isDone ? 'تمت المراجعة ✓' : 'تحديد كمراجَع'}
+              </button>
+              ${b.videoLink ? `<a class="btn" href="${encodeURI(b.videoLink)}" target="_blank" rel="noopener">فيديو</a>` : ''}
+              ${b.link ? `<a class="btn" href="${encodeURI(b.link)}" target="_blank" rel="noopener">PDF</a>` : ''}
+            </div>
+          </article>
+        `;
+      }).join('') + (filtered.length > 48 ? `<p class="muted">يتم عرض أول 48 نتيجة؛ اختر المرحلة والصف لتضييق البحث.</p>` : '');
+    }
+
+    function setMode(m) { activeMode = m; renderBooks(); }
+
+    function toggleBookDone(id) {
+      const set = new Set(loadJSON(DONE_BOOKS_KEY, []));
+      if (set.has(id)) set.delete(id); else set.add(id);
+      localStorage.setItem(DONE_BOOKS_KEY, JSON.stringify([...set]));
+      renderBooks();
+    }
+
+    function openReader(id) {
+      const list = window.__lastFilteredBooks && window.__lastFilteredBooks.length ? window.__lastFilteredBooks : BOOKS;
+      const idx = list.findIndex(x => x.id === id);
+      const book = idx !== -1 ? list[idx] : BOOKS.find(x => x.id === id);
+      if (!book) return;
+
+      currentReaderList = list;
+      currentReaderIndex = idx !== -1 ? idx : 0;
+
+      document.getElementById('readerTitle').textContent = book.title;
+      document.getElementById('readerMeta').textContent = `${book.stage} • ${book.grade} • ${book.mode} • مادة ${book.added}`;
+      document.getElementById('readerBody').textContent = book.notes;
+
+      const links = [];
+      if (book.videoLink) links.push(`<a class="btn btn-primary" href="${encodeURI(book.videoLink)}" target="_blank" rel="noopener">مشاهدة شرح الفيديو</a>`);
+      if (book.link) links.push(`<a class="btn" href="${encodeURI(book.link)}" target="_blank" rel="noopener">تحميل ملف PDF</a>`);
+      if (!links.length) links.push(`<span class="muted">الشرح متاح هنا مباشرة — يمكنك إضافة رابط PDF أو فيديو لاحقاً.</span>`);
+      document.getElementById('readerLinks').innerHTML = links.join('');
+
+      const prevBtn = document.getElementById('prevBookBtn');
+      const nextBtn = document.getElementById('nextBookBtn');
+      prevBtn.disabled = currentReaderIndex <= 0;
+      nextBtn.disabled = currentReaderIndex >= currentReaderList.length - 1;
+      prevBtn.onclick = () => { if (currentReaderIndex > 0) openReader(currentReaderList[currentReaderIndex - 1].id); };
+      nextBtn.onclick = () => { if (currentReaderIndex < currentReaderList.length - 1) openReader(currentReaderList[currentReaderIndex + 1].id); };
+
+      const modal = document.getElementById('readerModal');
+      modal.classList.add('open');
+      modal.scrollTop = 0;
+    }
+
+    function closeReader() {
+      document.getElementById('readerModal').classList.remove('open');
+    }
+
+    function renderQuiz() {
+      const subjects = ['الكل', ...new Set(QUESTIONS.map(x => x.subject))];
+      document.getElementById('subjectFilters').innerHTML = subjects.map(s =>
+        `<button class="pill ${activeQuizSubject === s ? 'active' : ''}" type="button" onclick="setQuizSubject('${s}')">${s}</button>`
+      ).join('');
+      const answers = loadJSON(QUIZ_KEY, {});
+      const list = activeQuizSubject === 'الكل' ? QUESTIONS : QUESTIONS.filter(x => x.subject === activeQuizSubject);
+      const correct = QUESTIONS.filter(q => answers[q.id] === q.ans).length;
+
+      document.getElementById('quizBox').innerHTML = `
+        <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+          <strong>الأسئلة (${list.length})</strong>
+          <span class="muted">الدرجة: ${correct} / ${QUESTIONS.length}</span>
+        </div>
+        ${list.map((q, i) => {
+          const picked = answers[q.id];
+          return `
+            <div class="card" style="margin-bottom:10px;">
+              <div class="muted">${i + 1}. ${q.subject}</div>
+              <h3 style="margin:4px 0 10px;font-size:1.03rem;">${q.q}</h3>
+              ${q.opts.map((opt, idx) => {
+                let cls = 'q-opt';
+                if (picked !== undefined) {
+                  if (idx === q.ans) cls += ' correct';
+                  else if (idx === picked) cls += ' wrong';
+                }
+                return `<button class="${cls}" type="button" onclick="answerQ('${q.id}', ${idx})">${opt}</button>`;
+              }).join('')}
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+    function setQuizSubject(s) { activeQuizSubject = s; renderQuiz(); }
+    function answerQ(qid, idx) {
+      const answers = loadJSON(QUIZ_KEY, {});
+      answers[qid] = idx;
+      localStorage.setItem(QUIZ_KEY, JSON.stringify(answers));
+      renderQuiz();
+    }
+
+    function renderStars() {
+      document.getElementById('starsBox').innerHTML = [1, 2, 3, 4, 5].map(n =>
+        `<span class="star ${n <= selectedStars ? 'on' : ''}" onclick="pickStar(${n})">★</span>`
+      ).join('');
+    }
+    function pickStar(n) { selectedStars = n; renderStars(); }
+
+    function renderRatingSummary() {
+      const items = loadJSON(RATING_KEY, []);
+      const box = document.getElementById('ratingSummary');
+      if (!items.length) { box.textContent = 'لا توجد تقييمات محفوظة على هذا الجهاز بعد.'; return; }
+      const avg = items.reduce((a, b) => a + b.stars, 0) / items.length;
+      box.textContent = `المتوسط: ${avg.toFixed(1)}/5 (${(avg * 2).toFixed(1)}/10) من ${items.length} تقييم.`;
+    }
+
+    document.getElementById('submitRatingBtn').onclick = () => {
+      const status = document.getElementById('ratingStatus');
+      if (!selectedStars) { status.textContent = 'اختر عدد النجوم أولاً.'; return; }
+      const items = loadJSON(RATING_KEY, []);
+      items.push({
+        stars: selectedStars,
+        name: document.getElementById('reviewerName').value.trim() || 'طالب',
+        comment: document.getElementById('reviewComment').value.trim(),
+        date: new Date().toISOString().slice(0, 10)
+      });
+      localStorage.setItem(RATING_KEY, JSON.stringify(items));
+      document.getElementById('reviewComment').value = '';
+      status.textContent = 'تم حفظ تقييمك بنجاح.';
+      renderRatingSummary();
+    };
+
+    document.getElementById('copySummaryBtn').onclick = async () => {
+      const items = loadJSON(RATING_KEY, []);
+      const status = document.getElementById('ratingStatus');
+      if (!items.length) { status.textContent = 'لا يوجد ملخص لنسخه بعد.'; return; }
+      const avg = items.reduce((a, b) => a + b.stars, 0) / items.length;
+      const text = `تقييمات هنذاكر مع حوده السميعى: ${avg.toFixed(1)}/5 (${(avg * 2).toFixed(1)}/10) من ${items.length} تقييم.`;
+      try { await navigator.clipboard.writeText(text); status.textContent = 'تم نسخ الملخص.'; }
+      catch { status.textContent = text; }
+    };
+
+    applyTheme();
+    renderBooks();
+    renderQuiz();
+    renderStars();
+    renderRatingSummary();
+  </script>
+</body>
+</html>
